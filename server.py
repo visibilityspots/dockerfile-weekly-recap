@@ -38,7 +38,7 @@ SITE_TITLE = os.environ.get("RECAP_TITLE", "weekly recap")
 MAX_BYTES = int(os.environ.get("RECAP_MAX_BYTES", str(200 * 1024)))
 KEEP_REVISIONS = int(os.environ.get("RECAP_KEEP_REVISIONS", "5"))
 # shortcut: bumped by hand together with the git tag; CI passes no build-arg to set it.
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 STARTED = time.monotonic()
 
 WEEK_RE = re.compile(r"^(\d{4})-W(0[1-9]|[1-4]\d|5[0-3])$")
@@ -166,8 +166,8 @@ def publish_report(week: str, markdown: str) -> dict:
 # ---- web -----------------------------------------------------------------
 
 STYLE = """
-:root{--bg:#262626;--panel:#313131;--fg:#ee9319;--dim:#b0b0b0;--accent:#4bff00;--amber:#ffad35;
---gold:#c38c07;--bright:#ffffff;--line:#444444;--link:#4bff00}
+:root{--bg:#262626;--panel:#313131;--fg:#ee9319;--dim:#b0b0b0;--green:#4bff00;--accent:#da5e00;
+--amber:#ffad35;--gold:#c38c07;--hot:#fa7f00;--bright:#ffffff;--line:#444444;--link:#ffad35}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;padding:2rem 1rem 4rem;color:var(--fg);background:var(--bg);
@@ -177,10 +177,10 @@ a{color:var(--link);text-decoration:none;border-bottom:1px dotted var(--link)}
 a:hover{color:var(--bright);border-color:var(--bright)}
 .bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;color:var(--dim);
 border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1.6rem}
-.bar b{color:var(--accent);font-weight:600}
-.prompt{color:var(--dim)}.prompt::before{content:"$ ";color:var(--accent)}
+.bar b{color:var(--hot);font-weight:600}
+.prompt{color:var(--dim)}.prompt::before{content:"$ ";color:var(--green)}
 h1,h2,h3{font-weight:600;line-height:1.3}
-h1{color:var(--bright);font-size:1.5rem;margin:.2rem 0 1.2rem}
+h1{color:var(--hot);font-size:1.5rem;margin:.2rem 0 1.2rem}
 h1::before{content:"# ";color:var(--accent)}
 h2{color:var(--amber);font-size:1.15rem;margin:2.2rem 0 .8rem;padding-top:.6rem;border-top:1px dashed var(--line)}
 h2::before{content:"## ";color:var(--dim)}
@@ -194,13 +194,13 @@ blockquote{margin:1rem 0;padding:.2rem 1rem;border-left:3px solid var(--amber);c
 .tw{overflow-x:auto;margin:1rem 0}
 table{border-collapse:collapse;min-width:100%;font-size:.92em}
 th,td{border:1px solid var(--line);padding:.35rem .7rem;text-align:left;vertical-align:top}
-th{background:var(--panel);color:var(--accent);font-weight:600}
+th{background:var(--panel);color:var(--amber);font-weight:600}
 tr:hover td{background:var(--panel)}
 .weeks{list-style:none;padding:0}.weeks li{padding:.5rem 0;border-bottom:1px solid var(--line);
 display:grid;grid-template-columns:7rem 1fr;gap:1.2rem}.weeks li::marker{content:""}
-.weeks .w a{color:var(--accent)}.weeks .t{color:var(--fg)}
+.weeks .w a{color:var(--amber)}.weeks .t{color:var(--fg)}
 .foot{margin-top:3rem;color:var(--dim);font-size:.85em;border-top:1px solid var(--line);padding-top:.6rem}
-.cursor{display:inline-block;width:.6em;height:1em;background:var(--accent);vertical-align:text-bottom}
+.cursor{display:inline-block;width:.6em;height:1em;background:var(--green);vertical-align:text-bottom}
 @media (max-width:30rem){.weeks li{grid-template-columns:1fr;gap:.1rem}}
 """
 

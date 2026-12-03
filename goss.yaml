@@ -1,0 +1,87 @@
+process:
+  python3:
+    running: true
+
+user:
+  weekly-recap:
+    exists: true
+    uid: 10001
+
+file:
+  /opt/weekly-recap/server.py:
+    exists: true
+  /data:
+    exists: true
+    owner: weekly-recap
+
+command:
+  id -u:
+    exit-status: 0
+    stdout:
+      - "10001"
+  # the only tool is publish_report; it refuses a sign-in phrase and a bad week
+  python3 -I -c "import sys; sys.path.insert(0, '/opt/weekly-recap'); import server; print(sorted(t.name for t in server.mcp._tool_manager.list_tools())); print(bool(server.AUTH_PHRASE_RE.search('login ' + 'required'))); print(bool(server.WEEK_RE.match('../x')))":
+    timeout: 60000
+    exit-status: 0
+    stdout:
+      - "['publish_report']"
+      - "True"
+      - "False"
+  # Markdown renders without raw HTML and without images
+  python3 -I -c "import sys; sys.path.insert(0, '/opt/weekly-recap'); import server; print(server._md.render('<script>x</script> ![i](https://e.example/i.png)'))":
+    timeout: 60000
+    exit-status: 0
+    stdout:
+      - "&lt;script&gt;"
+      - "!/<img/"
+
+port:
+  tcp:8080:
+    listening: true
+
+http:
+  # the web index is open and carries the strict CSP
+  http://127.0.0.1:8080/:
+    status: 200
+    headers:
+      - "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  http://127.0.0.1:8080/healthz:
+    status: 200
+    body:
+      - "ok"
+  http://127.0.0.1:8080/metrics:
+    status: 200
+    body:
+      - "weekly_recap_reports"
+  # a real Host header, as behind a reverse proxy, with the test token: 200
+  http://127.0.0.1:8080/mcp:
+    status: 200
+    method: POST
+    request-headers:
+      - "Host: recap.example.com"
+      - "Authorization: Bearer test-token"
+      - "Content-Type: application/json"
+      - "Accept: application/json, text/event-stream"
+    request-body: '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"goss","version":"1"}}}'
+    body:
+      - '"name":"weekly-recap"'
+  # a Host that is not allowed: DNS rebinding protection answers 421
+  http://localhost:8080/mcp:
+    status: 421
+    method: POST
+    request-headers:
+      - "Host: other.example.net"
+      - "Authorization: Bearer test-token"
+      - "Content-Type: application/json"
+      - "Accept: application/json, text/event-stream"
+    request-body: '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"goss","version":"1"}}}'
+  # no token: 403 forbidden, never 401 (127.0.0.2 = third URL key)
+  http://127.0.0.2:8080/mcp:
+    status: 403
+    method: POST
+    request-headers:
+      - "Host: recap.example.com"
+      - "Content-Type: application/json"
+    request-body: '{"jsonrpc":"2.0","id":1,"method":"initialize"}'
+    body:
+      - '{"error":"forbidden"}'

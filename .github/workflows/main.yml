@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    tags:
+      - '*'
+  # test only: the shared workflow skips deploy on pull requests
+  pull_request:
+    branches: [main]
+
+# new repos get a read-only GITHUB_TOKEN; the release and CHANGELOG commit need write
+permissions:
+  contents: write
+
+jobs:
+  main:
+    uses: visibilityspots/github-workflows/.github/workflows/main.yml@main
+    with:
+      # 64-bit only: the Dockerfile installs binary wheels only
+      platforms: 'linux/amd64,linux/arm64'
+      # goss tests the web pages, the MCP transport and auth.
+      # The hash is sha256("test-token"), the token goss sends.
+      run_args: '-e MCP_TOKEN_SHA256=goss=4c5dc9b7708905f77f5e5d16316b5dfb425e68cb326dcd55a860e90a7707031e -e MCP_ALLOWED_HOSTS=recap.example.com '
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

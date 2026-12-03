@@ -1,13 +1,5 @@
 # Weekly recap
 
-[![trivy](https://github.com/visibilityspots/dockerfile-weekly-recap/actions/workflows/trivy.yml/badge.svg)](https://github.com/visibilityspots/dockerfile-weekly-recap/actions/workflows/trivy.yml)
-[![docker-hub-description](https://github.com/visibilityspots/dockerfile-weekly-recap/actions/workflows/docker-hub-description.yml/badge.svg)](https://github.com/visibilityspots/dockerfile-weekly-recap/actions/workflows/docker-hub-description.yml)
-[![build status](https://github.com/visibilityspots/dockerfile-weekly-recap/actions/workflows/main.yml/badge.svg)](https://github.com/visibilityspots/dockerfile-weekly-recap/actions/workflows/main.yml)
-[![gitHub release](https://img.shields.io/github/v/release/visibilityspots/dockerfile-weekly-recap)](https://github.com/visibilityspots/dockerfile-weekly-recap/releases)
-[![docker image size](https://img.shields.io/docker/image-size/visibilityspots/weekly-recap/latest)](https://hub.docker.com/r/visibilityspots/weekly-recap)
-[![docker pulls](https://img.shields.io/docker/pulls/visibilityspots/weekly-recap.svg)](https://hub.docker.com/r/visibilityspots/weekly-recap/)
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-
 a tiny web page per week, written by an AI agent over [MCP](https://modelcontextprotocol.io).
 
 The agent gets one tool, `publish_report(week, markdown)`, which stores the Markdown recap
@@ -26,7 +18,7 @@ $ docker run -d --name weekly-recap -p 8080:8080 -v recap:/data \
     -e MCP_ALLOWED_HOSTS=recap.example.com \
     -e RECAP_PUBLIC_URL=https://recap.example.com/ \
     -e MCP_TOKEN_SHA256="agent=$(printf %s "$TOKEN" | sha256sum | cut -c1-64)" \
-    visibilityspots/weekly-recap:latest
+    registry.visibilityspots.net/visibilityspots/weekly-recap:v0.1.0
 ```
 
 Point the MCP client at `https://recap.example.com/mcp` with
@@ -65,27 +57,17 @@ writable), `/metrics` (`weekly_recap_reports`,
 
 ## build
 
-```
-$ docker build -t visibilityspots/weekly-recap:latest .
-```
-
-### buildx
+Private image, built for amd64 and arm64 and pushed to the Zot registry:
 
 ```
-$ docker buildx build --platform linux/amd64,linux/arm64 -t visibilityspots/weekly-recap:latest .
+$ ./build.sh v0.1.0
 ```
 
 ### dgoss
 
 ```
 $ dgoss run -e MCP_TOKEN_SHA256=goss=4c5dc9b7708905f77f5e5d16316b5dfb425e68cb326dcd55a860e90a7707031e \
-    -e MCP_ALLOWED_HOSTS=recap.example.com visibilityspots/weekly-recap:latest
-```
-
-### act
-
-```
-$ act -j main
+    -e MCP_ALLOWED_HOSTS=recap.example.com registry.visibilityspots.net/visibilityspots/weekly-recap:v0.1.0
 ```
 
 ## License

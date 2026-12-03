@@ -38,7 +38,7 @@ SITE_TITLE = os.environ.get("RECAP_TITLE", "weekly recap")
 MAX_BYTES = int(os.environ.get("RECAP_MAX_BYTES", str(200 * 1024)))
 KEEP_REVISIONS = int(os.environ.get("RECAP_KEEP_REVISIONS", "5"))
 # shortcut: bumped by hand together with the git tag; CI passes no build-arg to set it.
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 STARTED = time.monotonic()
 
 WEEK_RE = re.compile(r"^(\d{4})-W(0[1-9]|[1-4]\d|5[0-3])$")
@@ -68,6 +68,8 @@ _md = MarkdownIt("commonmark", {"html": False, "linkify": False, "typographer": 
 
 
 def _link_open(self, tokens, idx, options, env):
+    # Links in a recap open in a new tab, so the recap stays open (Jan, 2026-12-04).
+    tokens[idx].attrSet("target", "_blank")
     tokens[idx].attrSet("rel", "noopener noreferrer")
     return self.renderToken(tokens, idx, options, env)
 

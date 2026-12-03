@@ -36,7 +36,7 @@ Point the MCP client at `https://recap.example.com/mcp` with
 
 - **Untrusted text.** A model writes the recap, often from logs and task text. Markdown is
   rendered without raw HTML and without images (a remote image would be a beacon from the
-  reader's browser). `javascript:` links are dropped, links get `rel="noopener noreferrer"`,
+  reader's browser). `javascript:` links are dropped, links open in a new tab with `rel="noopener noreferrer"`,
   and every page carries `Content-Security-Policy: default-src 'none';
   style-src 'unsafe-inline'`, so no script or remote load runs.
 - **Sign-in phrases.** Some agent runners treat a sign-in prompt (`not[ ]logged[ ]in`,
